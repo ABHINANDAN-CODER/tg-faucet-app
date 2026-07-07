@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Panel</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/admin/admin.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Login -->
+  <div id="loginScreen" class="login-wrap">
+    <div class="card login-card">
+      <div class="card-body">
+        <h4 class="text-center mb-1">🔐 Admin Login</h4>
+        <p class="text-center text-muted small mb-4">TG Faucet Control Panel</p>
+        <div id="loginError" class="alert alert-danger d-none py-2 small"></div>
+        <input id="loginUser" class="form-control mb-2" placeholder="Username" autocomplete="username">
+        <input id="loginPass" type="password" class="form-control mb-2" placeholder="Password" autocomplete="current-password">
+        <input id="loginTotp" class="form-control mb-2 d-none" placeholder="2FA Code" inputmode="numeric">
+        <button id="loginBtn" class="btn btn-primary w-100">Sign In</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel -->
+  <div id="panel" class="d-none">
+    <nav class="navbar navbar-expand px-3 border-bottom topbar">
+      <span class="navbar-brand">⚙️ Faucet Admin</span>
+      <div class="ms-auto d-flex align-items-center gap-3">
+        <span class="small text-muted" id="adminName"></span>
+        <button class="btn btn-sm btn-outline-danger" id="logoutBtn">Logout</button>
+      </div>
+    </nav>
+
+    <div class="d-flex">
+      <aside class="sidebar">
+        <button class="side-item active" data-view="dashboard"><i class="bi bi-speedometer2"></i> Dashboard</button>
+        <button class="side-item" data-view="users"><i class="bi bi-people"></i> Users</button>
+        <button class="side-item" data-view="payments"><i class="bi bi-cash-stack"></i> Payments</button>
+        <button class="side-item" data-view="ptc"><i class="bi bi-play-circle"></i> PTC Ads</button>
+        <button class="side-item" data-view="shortlinks"><i class="bi bi-link-45deg"></i> Shortlinks</button>
+        <button class="side-item" data-view="offerwalls"><i class="bi bi-grid"></i> Offerwalls</button>
+        <button class="side-item" data-view="ads"><i class="bi bi-badge-ad"></i> Site Ads</button>
+        <button class="side-item" data-view="settings"><i class="bi bi-gear"></i> Settings</button>
+        <button class="side-item" data-view="broadcast"><i class="bi bi-megaphone"></i> Notify</button>
+        <button class="side-item" data-view="logs"><i class="bi bi-journal-text"></i> Logs</button>
+        <button class="side-item" data-view="security"><i class="bi bi-shield-lock"></i> Security</button>
+      </aside>
+
+      <main class="content p-3 flex-grow-1">
+        <!-- Dashboard -->
+        <section id="view-dashboard" class="view">
+          <h5>Dashboard</h5>
+          <div class="row g-3" id="dashCards"></div>
+          <div class="card mt-3"><div class="card-body">
+            <h6>Earnings - last 7 days</h6>
+            <div id="revChart" class="rev-chart"></div>
+          </div></div>
+        </section>
+
+        <!-- Users -->
+        <section id="view-users" class="view d-none">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="mb-0">Users</h5>
+            <div class="input-group input-group-sm" style="max-width:320px">
+              <input id="userSearch" class="form-control" placeholder="Search username / email / TG id / IP">
+              <button class="btn btn-outline-secondary" id="userSearchBtn"><i class="bi bi-search"></i></button>
+            </div>
+          </div>
+          <div class="table-responsive"><table class="table table-sm table-hover align-middle">
+            <thead><tr><th>ID</th><th>User</th><th>FaucetPay</th><th>Balance</th><th>Earned</th><th>Paid</th><th>IP</th><th>Status</th><th></th></tr></thead>
+            <tbody id="usersTable"></tbody>
+          </table></div>
+          <nav><ul class="pagination pagination-sm" id="usersPager"></ul></nav>
+        </section>
+
+        <!-- Payments -->
+        <section id="view-payments" class="view d-none">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="mb-0">Payment Logs</h5>
+            <select id="payFilter" class="form-select form-select-sm" style="max-width:160px">
+              <option value="">All</option><option value="pending">Pending</option>
+              <option value="paid">Paid</option><option value="failed">Failed</option>
+            </select>
+          </div>
+          <div class="table-responsive"><table class="table table-sm table-hover align-middle">
+            <thead><tr><th>ID</th><th>User</th><th>Email</th><th>Amount</th><th>Status</th><th>TX</th><th>Attempts</th><th>Date</th><th></th></tr></thead>
+            <tbody id="paymentsTable"></tbody>
+          </table></div>
+          <nav><ul class="pagination pagination-sm" id="paymentsPager"></ul></nav>
+        </section>
+
+        <!-- CRUD views -->
+        <section id="view-ptc" class="view d-none">
+          <div class="d-flex justify-content-between mb-2"><h5 class="mb-0">PTC Ads</h5>
+            <button class="btn btn-sm btn-primary" data-new="ptc">+ New PTC Ad</button></div>
+          <div id="ptcTable"></div>
+        </section>
+        <section id="view-shortlinks" class="view d-none">
+          <div class="d-flex justify-content-between mb-2"><h5 class="mb-0">Shortlinks</h5>
+            <button class="btn btn-sm btn-primary" data-new="shortlinks">+ New Shortlink</button></div>
+          <p class="small text-muted">In <code>url_template</code>, use <code>{url}</code> where the provider expects the destination URL (our callback).</p>
+          <div id="shortlinksTable"></div>
+        </section>
+        <section id="view-offerwalls" class="view d-none">
+          <div class="d-flex justify-content-between mb-2"><h5 class="mb-0">Offerwalls</h5>
+            <button class="btn btn-sm btn-primary" data-new="offerwalls">+ New Offerwall</button></div>
+          <p class="small text-muted">
+            Postback URL for providers: <code id="postbackExample"></code><br>
+            Params: <code>uid</code>, <code>amount</code>, <code>txid</code> and either <code>secret=&lt;postback_secret&gt;</code> or <code>sig=md5(uid+amount+txid+secret)</code>.
+            Use <code>{userId}</code> in the iframe URL.
+          </p>
+          <div id="offerwallsTable"></div>
+        </section>
+        <section id="view-ads" class="view d-none">
+          <div class="d-flex justify-content-between mb-2"><h5 class="mb-0">Site Ads (Telegram Mini App)</h5>
+            <button class="btn btn-sm btn-primary" data-new="ads">+ New Ad</button></div>
+          <div id="adsTable"></div>
+        </section>
+
+        <!-- Settings -->
+        <section id="view-settings" class="view d-none">
+          <h5>Settings</h5>
+          <div id="settingsForm" class="row g-3"></div>
+          <button class="btn btn-primary mt-3" id="saveSettingsBtn">💾 Save Settings</button>
+          <span id="settingsSaved" class="text-success ms-2 d-none">Saved ✓</span>
+        </section>
+
+        <!-- Broadcast -->
+        <section id="view-broadcast" class="view d-none">
+          <h5>Send Notification</h5>
+          <div class="card"><div class="card-body" style="max-width:560px">
+            <label class="form-label small">User ID (empty = broadcast to everyone, in-app)</label>
+            <input id="notifUserId" class="form-control mb-2" placeholder="e.g. 42">
+            <input id="notifTitle" class="form-control mb-2" placeholder="Title">
+            <textarea id="notifBody" class="form-control mb-2" rows="3" placeholder="Message"></textarea>
+            <div class="form-check mb-2">
+              <input type="checkbox" class="form-check-input" id="notifViaBot">
+              <label class="form-check-label small" for="notifViaBot">Also send via Telegram bot (single user only)</label>
+            </div>
+            <button class="btn btn-primary" id="sendNotifBtn">Send</button>
+          </div></div>
+        </section>
+
+        <!-- Logs -->
+        <section id="view-logs" class="view d-none">
+          <h5>Logs</h5>
+          <ul class="nav nav-tabs mb-2">
+            <li class="nav-item"><button class="nav-link active" data-log="fraud">Fraud</button></li>
+            <li class="nav-item"><button class="nav-link" data-log="activity">User Activity</button></li>
+            <li class="nav-item"><button class="nav-link" data-log="login">Admin Logins</button></li>
+          </ul>
+          <div id="logsTable" class="table-responsive"></div>
+        </section>
+
+        <!-- Security -->
+        <section id="view-security" class="view d-none">
+          <h5>Security</h5>
+          <div class="row g-3">
+            <div class="col-md-6"><div class="card"><div class="card-body">
+              <h6>Change Password</h6>
+              <input id="pwCurrent" type="password" class="form-control mb-2" placeholder="Current password">
+              <input id="pwNew" type="password" class="form-control mb-2" placeholder="New password (8+ chars)">
+              <button class="btn btn-primary btn-sm" id="pwBtn">Update</button>
+            </div></div></div>
+            <div class="col-md-6"><div class="card"><div class="card-body">
+              <h6>Two-Factor Authentication (TOTP)</h6>
+              <div id="totpSetup">
+                <button class="btn btn-outline-primary btn-sm" id="totpSetupBtn">Setup 2FA</button>
+                <div id="totpSecretBox" class="d-none mt-2">
+                  <p class="small">Add this secret to Google Authenticator / Authy:</p>
+                  <code id="totpSecret" class="d-block mb-2"></code>
+                  <input id="totpCode" class="form-control form-control-sm mb-2" placeholder="Enter 6-digit code to confirm">
+                  <button class="btn btn-success btn-sm" id="totpEnableBtn">Enable</button>
+                </div>
+                <button class="btn btn-outline-danger btn-sm d-none" id="totpDisableBtn">Disable 2FA</button>
+              </div>
+            </div></div></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Edit modal (generic CRUD) -->
+  <div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header"><h6 class="modal-title" id="editTitle">Edit</h6>
+          <button class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body" id="editBody"></div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-primary btn-sm" id="editSaveBtn">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>
